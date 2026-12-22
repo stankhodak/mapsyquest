@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { countries } from '../data/countries';
 import type { Country } from '../data/types';
+import { suggestCountries } from '../lib/countrySearch';
 import { flagImageUrl } from '../lib/flags';
 import { SKIPPED_GUESS } from '../lib/gameSummaries';
 import { MAX_SCORE, tierForTry, TRIES_PER_CATEGORY, tryFraction, type StarTier } from '../lib/points';
@@ -35,8 +36,6 @@ interface CountryStepProps {
   clue?: 'map' | 'flag';
 }
 
-const MIN_QUERY_LENGTH = 3;
-const MAX_SUGGESTIONS = 8;
 const MAX_TRIES = TRIES_PER_CATEGORY.country;
 /** How long the feedback badge (and MapScope's matching flash) shows before advancing. */
 const FEEDBACK_DELAY_MS = 900;
@@ -96,12 +95,7 @@ export function CountryStep({
   }, [stepState.result]);
 
   const trimmed = query.trim();
-  const matches =
-    trimmed.length >= MIN_QUERY_LENGTH
-      ? countries
-          .filter((c) => normaliseCapital(c.name).includes(normaliseCapital(trimmed)))
-          .slice(0, MAX_SUGGESTIONS)
-      : [];
+  const matches = suggestCountries(trimmed);
   // Only real country names count as guesses: free text that doesn't exactly match one
   // (typos, partial names) is refused without using up a try.
   const typedCountry = findCountry(trimmed);
